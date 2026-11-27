@@ -1,0 +1,355 @@
+#include <stdio.h>
+#include <limits.h>
+
+int main(void)
+{
+    int n, i, routeNo;
+    long long duration;
+    long long min = LLONG_MAX, max = LLONG_MIN;
+    int minRoute = -1, maxRoute = -1;
+
+    printf("Enter number of routes: ");
+    scanf("%d", &n);
+
+    if (n < 0) {
+        printf("Invalid number of routes");
+        return 1;
+    }
+
+    for (i = 1; i <= n; i++) {
+        printf("Enter duration of route %d: ", i);
+        scanf("%lld", &duration);
+
+        if (duration == -1)
+            continue;
+
+        if (duration < 0) {
+            printf("Invalid duration");
+            return 1;
+        }
+
+        if (duration < min) {
+            min = duration;
+            minRoute = i;
+        }
+
+        if (duration > max) {
+            max = duration;
+            maxRoute = i;
+        }
+    }
+
+    if (minRoute == -1) {
+        printf("No valid routes available");
+    } else {
+        printf("Shortest duration = %lld\n", min);
+        printf("Route number = %d\n", minRoute);
+
+        printf("Longest duration = %lld\n", max);
+        printf("Route number = %d\n", maxRoute);
+    }
+
+    return 0;
+
+2)#include <stdio.h>
+
+int main(void)
+{
+    int groups, riders;
+    int i, j, distance;
+    int fare, total = 0;
+    char status, peak;
+
+    printf("Enter number of groups: ");
+    scanf("%d", &groups);
+
+    if (groups < 0)
+        return 1;
+
+    for (i = 1; i <= groups; i++) {
+
+        int groupTotal = 0;
+
+        printf("\nGroup %d\n", i);
+        printf("Enter number of riders: ");
+        scanf("%d", &riders);
+
+        if (riders < 0)
+            return 1;
+
+        for (j = 1; j <= riders; j++) {
+
+            printf("Enter distance, status(S/N), peak(Y/N): ");
+            scanf("%d %c %c", &distance, &status, &peak);
+
+            if ((status != 'S' && status != 'N') ||
+                (peak != 'Y' && peak != 'N') ||
+                distance < 0) {
+                printf("Invalid input. Rider rejected.\n");
+                continue;
+            }
+
+            if (distance <= 5)
+                fare = 20;
+            else if (distance <= 15)
+                fare = 35;
+            else
+                fare = 55;
+
+            if (peak == 'Y')
+                fare += 10;
+
+            if (status == 'S')
+                fare -= 5;
+
+            groupTotal += fare;
+        }
+
+        printf("Group %d total = Rs.%d\n",
+               i, groupTotal);
+
+        total += groupTotal;
+    }
+
+    printf("\nFinal total fare = Rs.%d\n", total);
+
+    return 0;
+}
+
+3))#include <stdio.h>
+
+int main(void)
+{
+    int occupancy[8][8];
+    int route[8], capacity[8];
+    int index[8], spare[8];
+
+    int n, i, j, temp;
+    int bus, seat, occupied;
+
+    printf("Enter number of buses: ");
+    scanf("%d", &n);
+
+    if (n < 1 || n > 8)
+        return 1;
+
+    for (i = 0; i < n; i++) {
+
+        printf("\nEnter route ID and capacity: ");
+        scanf("%d %d", &route[i], &capacity[i]);
+
+        if (capacity[i] < 0 || capacity[i] > 8)
+            return 1;
+
+        printf("Enter occupancy (0 or 1):\n");
+
+        for (j = 0; j < capacity[i]; j++) {
+            scanf("%d", &occupancy[i][j]);
+
+            if (occupancy[i][j] != 0 &&
+                occupancy[i][j] != 1)
+                return 1;
+        }
+    }
+
+    /* Cancel a booking */
+    printf("\nEnter bus index and seat index to cancel: ");
+    scanf("%d %d", &bus, &seat);
+
+    if (bus >= 0 && bus < n &&
+        seat >= 0 && seat < capacity[bus]) {
+
+        if (occupancy[bus][seat] == 1) {
+            occupancy[bus][seat] = 0;
+            printf("Booking cancelled successfully.\n");
+        } else {
+            printf("Seat is already free.\n");
+        }
+    } else {
+        printf("Invalid seat coordinates.\n");
+    }
+
+    /* Calculate spare seats */
+    for (i = 0; i < n; i++) {
+
+        occupied = 0;
+
+        for (j = 0; j < capacity[i]; j++) {
+            if (occupancy[i][j] == 1)
+                occupied++;
+        }
+
+        spare[i] = capacity[i] - occupied;
+        index[i] = i;
+    }
+
+    /* Selection sort using index array */
+    for (i = 0; i < n - 1; i++) {
+
+        int maxPos = i;
+
+        for (j = i + 1; j < n; j++) {
+            if (spare[index[j]] > spare[index[maxPos]])
+                maxPos = j;
+        }
+
+        temp = index[i];
+        index[i] = index[maxPos];
+        index[maxPos] = temp;
+    }
+
+    printf("\nBus ranking by spare seats:\n");
+
+    for (i = 0; i < n; i++) {
+        int k = index[i];
+
+        printf("Route ID: %d  Spare seats: %d\n",
+               route[k], spare[k]);
+    }
+
+    return 0;
+}
+
+4)#include <stdio.h>
+#include <string.h>
+
+#define SIZE 32
+
+int boundedAppend(char dest[], const char src[])
+{
+    size_t dlen = strlen(dest);
+    size_t slen = strlen(src);
+
+    if (dlen + slen >= SIZE)
+        return 0;
+
+    memcpy(dest + dlen, src, slen + 1);
+
+    return 1;
+}
+
+void removeNewline(char str[])
+{
+    str[strcspn(str, "\n")] = '\0';
+}
+
+int main(void)
+{
+    char labels[8][SIZE];
+    char search[SIZE];
+    char display[SIZE];
+    int n, i, found = 0;
+
+    printf("Enter number of route labels: ");
+    scanf("%d", &n);
+    getchar();
+
+    if (n < 1 || n > 8)
+        return 1;
+
+    for (i = 0; i < n; i++) {
+        printf("Enter route label %d: ", i + 1);
+        fgets(labels[i], SIZE, stdin);
+        removeNewline(labels[i]);
+    }
+
+    printf("\nEnter label to search: ");
+    fgets(search, SIZE, stdin);
+    removeNewline(search);
+
+    for (i = 0; i < n; i++) {
+        if (strcmp(labels[i], search) == 0) {
+            found = 1;
+            break;
+        }
+    }
+
+    if (found) {
+
+        printf("Exact match found: %s\n", labels[i]);
+
+        printf("Enter display prefix: ");
+        fgets(display, SIZE, stdin);
+        removeNewline(display);
+
+        if (boundedAppend(display, labels[i])) {
+            printf("Display label: %s\n", display);
+        } else {
+            printf("Append rejected: Buffer capacity exceeded.\n");
+        }
+
+    } else {
+        printf("Route label not found.\n");
+    }
+
+    return 0;
+}
+
+5))#include <stdio.h>
+
+#define ROWS 8
+#define COLS 8
+
+void reserveSeat(
+    int seats[ROWS][COLS],
+    int row,
+    int col,
+    int fare,
+    int *outFare,
+    int *accepted)
+{
+    *outFare = 0;
+    *accepted = 0;
+
+    /* Check coordinates */
+    if (row < 0 || row >= ROWS ||
+        col < 0 || col >= COLS)
+        return;
+
+    /* Check whether seat is available */
+    if (seats[row][col] != 0)
+        return;
+
+    /* Reserve seat */
+    seats[row][col] = 1;
+
+    *outFare = fare;
+    *accepted = 1;
+}
+
+int main(void)
+{
+    int seats[ROWS][COLS] = {0};
+
+    int fare1, fare2;
+    int accepted1, accepted2;
+
+    int row1, col1;
+    int row2, col2;
+
+    printf("Enter first reservation row and column: ");
+    scanf("%d %d", &row1, &col1);
+
+    reserveSeat(seats, row1, col1, 100,
+                &fare1, &accepted1);
+
+    if (accepted1)
+        printf("First reservation accepted. Fare = Rs.%d\n",
+               fare1);
+    else
+        printf("First reservation rejected.\n");
+
+    printf("\nEnter second reservation row and column: ");
+    scanf("%d %d", &row2, &col2);
+
+    reserveSeat(seats, row2, col2, 150,
+                &fare2, &accepted2);
+
+    if (accepted2)
+        printf("Second reservation accepted. Fare = Rs.%d\n",
+               fare2);
+    else
+        printf("Second reservation rejected.\n");
+
+    return 0;
+}
